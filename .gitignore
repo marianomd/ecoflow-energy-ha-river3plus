@@ -82,3 +82,16 @@ probe_output_*/
 *.bak
 *.orig
 *.rej
+
+# Private deployment files and diagnostic captures are never published.
+/.storage/
+/.codex_tmp/
+/.codex-attachments/
+/artifacts/
+/backups/
+/diagnostics/
+secrets.yaml
+secrets.*.yaml
+*.log
+*.sqlite*
+*.db

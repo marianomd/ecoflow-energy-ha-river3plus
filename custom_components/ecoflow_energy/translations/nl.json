@@ -3681,6 +3681,9 @@
       },
       "storm_guard": {
         "name": "Stormbescherming"
+      },
+      "output_port_memory": {
+        "name": "Uitgangsstatus onthouden"
       }
     },
     "number": {
@@ -4001,6 +4004,9 @@
       },
       "ems_led_brightness": {
         "name": "LED-helderheid"
+      },
+      "dc_input_current": {
+        "name": "Laadstroom auto"
       }
     },
     "select": {
@@ -4161,6 +4167,14 @@
           "discharge_blocked_by_reserve": {
             "name": "Ontladen geblokkeerd door back-upreserve"
           }
+        }
+      },
+      "dc_charging_mode": {
+        "name": "DC-laadmodus",
+        "state": {
+          "auto": "Automatisch",
+          "car": "Auto",
+          "solar": "Zonne-energie"
         }
       }
     },

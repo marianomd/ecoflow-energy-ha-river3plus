@@ -4279,6 +4279,49 @@ class SetCommandsMixin(_Base):
             self._seed_device_values(**edited)
             return True
 
+    async def async_set_river3plus_control(self, key: str, value: Any) -> None:
+        """Serialize an R631 write and wait for its actual device read-back."""
+        from ..ecoflow.river3plus_controls import (
+            build_write,
+            is_river3plus,
+            send_confirmed,
+            state_known,
+        )
+
+        if not is_river3plus(self.device_sn) or self._auth_method != AUTH_METHOD_APP:
+            raise HomeAssistantError("RIVER 3 Plus controls require account sign-in")
+        client = self._mqtt_client
+        if client is None or not client.is_connected():
+            raise HomeAssistantError("RIVER 3 Plus connection is unavailable")
+        async with self._device_config_lock:
+            data = self.data or {}
+            if not state_known(key, data):
+                raise HomeAssistantError("The device has not reported this setting yet")
+            try:
+                payload, expected = build_write(self.device_sn, key, value, data)
+
+                async def send(frame: bytes) -> bool:
+                    return await self.hass.async_add_executor_job(
+                        partial(client.send_proto_set, frame, wait=True)
+                    )
+
+                await send_confirmed(
+                    payload,
+                    expected,
+                    read_data=lambda: self.data or {},
+                    subscribe=self.async_add_listener,
+                    send=send,
+                )
+            except ValueError as err:
+                raise HomeAssistantError(str(err)) from err
+            except ConnectionError as err:
+                raise HomeAssistantError(str(err)) from err
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    "RIVER 3 Plus did not confirm the setting within 20 seconds"
+                ) from err
+            self._log_event("river3plus_set_confirmed", f"key={key}")
+
     async def async_send_delta3_set(self, command: dict[str, Any]) -> bool:
         """Apply a Delta 3 setting on whichever channel this entry is using.
 

@@ -86,6 +86,14 @@ from .ecoflow.parsers.smart_home_panel_2_proto import (
 from .ecoflow.parsers.smart_panel_40_proto import (
     CIRCUIT_COUNT as SMARTPANEL40_CIRCUIT_COUNT,  # noqa: E402
 )
+from .ecoflow.river3plus_controls import CONTROLS as RIVER3PLUS_CONTROLS  # noqa: E402
+from .ecoflow.river3plus_controls import DC_MODE_VALUES as RIVER3PLUS_DC_MODES
+from .ecoflow.river3plus_controls import (
+    DEVICE_IDLE_VALUES as RIVER3PLUS_DEVICE_IDLE_VALUES,
+)
+from .ecoflow.river3plus_controls import IDLE_VALUES as RIVER3PLUS_IDLE_VALUES
+from .ecoflow.river3plus_controls import SCREEN_VALUES as RIVER3PLUS_SCREEN_VALUES
+from .ecoflow.river3plus_controls import is_river3plus
 from .ecoflow.stream_ac5000_commands import (  # noqa: E402
     GRID_OUTPUT_FALLBACK_MAX_W,
     MAX_GRID_INPUT_POWER_W,
@@ -6612,7 +6620,7 @@ def prefix_connection_bound_keys(device_sn: str) -> tuple[str, ...]:
 # Serial prefix -> entity keys that variant never produces. A prefix absent
 # from this table gets the full entity list of its device type. The `R655`
 # entry is added further down, next to the Delta 3 definition lists it is
-# computed from, and `R653`, `R631` and `R635` share it.
+# computed from. R653 and R635 share it; R631 adds its own control set.
 _SN_PREFIX_EXCLUDED_KEYS: dict[str, frozenset[str]] = {
     "BK01": STREAM_MICRO_EXCLUDED_KEYS,
     "BK02": STREAM_MICRO_EXCLUDED_KEYS,
@@ -7107,6 +7115,11 @@ def filter_defs_for_serial[DefT: _HasKey](
         for definition in definitions
         if definition.key not in excluded
         and getattr(definition, "state_key", None) not in excluded
+        and not (
+            is_river3plus(device_sn)
+            and isinstance(definition, EcoFlowSensorDef)
+            and definition.key not in RIVER3_SENSOR_KEYS
+        )
     ]
 
 
@@ -7122,6 +7135,10 @@ def readback_binary_defs_for_serial(
     exclusion table, and never as a second list.
     """
     excluded = excluded_keys_for_serial(device_sn)
+    # Keep the existing AC-output binary sensor when adding the R631 switch.
+    # Dashboards and automations may already reference its stable entity id.
+    if is_river3plus(device_sn):
+        excluded |= frozenset({"ac_out_switch"})
     return [
         EcoFlowBinarySensorDef(
             switch.state_key,
@@ -8001,6 +8018,81 @@ DELTA3_SELECTS: list[EcoFlowSelectDef] = [
 # is written and never displayed.
 AC_CHARGE_POWER_STATE_KEY = "ac_charge_power_limit_w"
 
+# R631 has its own write schema and limits. Its controls are app-login only;
+# they become available only after their actual state has been reported.
+RIVER3PLUS_SWITCHES: list[EcoFlowSwitchDef] = [
+    EcoFlowSwitchDef(
+        key, name, RIVER3PLUS_CONTROLS[key].state_key, icon=icon, enhanced_only=True
+    )
+    for key, name, icon in (
+        ("ac_out_switch", "AC Output", "mdi:power-socket"),
+        ("dc_12v_out_switch", "12V Output", "mdi:car-battery"),
+        ("xboost_switch", "X-Boost", "mdi:lightning-bolt"),
+        ("beeper_switch", "Beeper", "mdi:volume-high"),
+        ("output_port_memory", "Output Port Memory", "mdi:content-save"),
+        ("energy_backup_switch", "Backup Reserve", "mdi:battery-lock"),
+    )
+]
+RIVER3PLUS_NUMBERS: list[EcoFlowNumberDef] = [
+    EcoFlowNumberDef(
+        key,
+        name,
+        RIVER3PLUS_CONTROLS[key].state_key,
+        unit,
+        icon,
+        RIVER3PLUS_CONTROLS[key].minimum,
+        RIVER3PLUS_CONTROLS[key].maximum,
+        RIVER3PLUS_CONTROLS[key].step,
+        enhanced_only=True,
+        entity_category="config",
+    )
+    for key, name, unit, icon in (
+        ("max_charge_soc", "Charge Limit", "%", "mdi:battery-high"),
+        ("min_discharge_soc", "Discharge Limit", "%", "mdi:battery-low"),
+        ("backup_reserve_soc", "Backup Reserve Level", "%", "mdi:battery-lock"),
+        ("ac_charge_power_limit", "AC Charge Power", "W", "mdi:transmission-tower"),
+        ("dc_input_current", "Car Input Current", "A", "mdi:current-dc"),
+    )
+]
+RIVER3PLUS_SELECTS: list[EcoFlowSelectDef] = [
+    EcoFlowSelectDef(
+        key,
+        name,
+        RIVER3PLUS_CONTROLS[key].state_key,
+        tuple(values.values()),
+        icon=icon,
+        enhanced_only=True,
+        value_map=values,
+        entity_category="config",
+    )
+    for key, name, icon, values in (
+        (
+            "screen_timeout",
+            "Screen Timeout",
+            "mdi:monitor-off",
+            RIVER3PLUS_SCREEN_VALUES,
+        ),
+        (
+            "device_idle_shutdown",
+            "Device Idle Shutdown",
+            "mdi:power-sleep",
+            RIVER3PLUS_DEVICE_IDLE_VALUES,
+        ),
+        (
+            "ac1_idle_shutdown",
+            "AC Idle Shutdown",
+            "mdi:power-plug-off",
+            RIVER3PLUS_IDLE_VALUES,
+        ),
+        (
+            "dc_charging_mode",
+            "DC Charging Mode",
+            "mdi:solar-power",
+            RIVER3PLUS_DC_MODES,
+        ),
+    )
+]
+
 # RIVER 3 (`R655`) reads and never writes (#296). The three recorded units
 # prove telemetry only: no frame in the recording is a write or the answer to
 # one, so no Delta 3 SET parameter is verified on this model, and a control
@@ -8110,10 +8202,16 @@ _SN_PREFIX_EXCLUDED_KEYS["R653"] = _SN_PREFIX_EXCLUDED_KEYS["R655"]
 # idle, so Charge Time Remaining rests on the raw remaining-time field alone,
 # and the AC output only ever read on, so the off value comes from the RIVER 3
 # run. It also sends the two lifetime battery energy counters the RIVER 3 does
-# not; they stay off so the family keeps one set. Like the RIVER 3 it holds no
-# write, so whatever is decided above for the RIVER 3 (#296, R635: #704)
-# applies to the whole family.
-_SN_PREFIX_EXCLUDED_KEYS["R631"] = _SN_PREFIX_EXCLUDED_KEYS["R655"]
+# not; they stay off so the telemetry keeps its existing entity set. This
+# local R631 extension additionally exposes the documented set_dp3 controls;
+# each write must be confirmed by a matching device report. R635 stays on
+# the original read-only set below.
+_SN_PREFIX_EXCLUDED_KEYS["R631"] = _delta3_names_outside(
+    RIVER3_SENSOR_KEYS
+    | RIVER3_READBACK_KEYS
+    | frozenset(RIVER3PLUS_CONTROLS)
+    | frozenset(control.state_key for control in RIVER3PLUS_CONTROLS.values())
+)
 # RIVER 3 Plus Wireless (#704) charged at about 600 W AC in its recording,
 # which backs a subset of the R631 readings. The extra battery's 32/50 report
 # (num 1) is dropped as on the R631.

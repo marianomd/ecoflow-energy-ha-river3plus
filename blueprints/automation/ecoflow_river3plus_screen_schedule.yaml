@@ -1,0 +1,44 @@
+blueprint:
+  name: EcoFlow RIVER 3 Plus, pantalla de día y noche
+  description: >-
+    Mantiene la pantalla encendida de 07:00 a 00:00. Durante la noche usa
+    un timeout de 10 segundos. La pantalla todavía puede encenderse brevemente
+    ante cambios de carga. Requiere la versión con control de pantalla R631.
+  domain: automation
+  input:
+    screen_timeout:
+      name: Selector de tiempo de apagado de pantalla
+      selector:
+        entity:
+          filter:
+            - domain: select
+              integration: ecoflow_energy
+
+variables:
+  screen_entity: !input screen_timeout
+
+triggers:
+  - trigger: time
+    at: "07:00:00"
+  - trigger: time
+    at: "00:00:00"
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input screen_timeout
+    from: "unavailable"
+  - trigger: state
+    entity_id: !input screen_timeout
+    from: "unknown"
+
+actions:
+  - wait_template: "{{ has_value(screen_entity) }}"
+    timeout: "00:05:00"
+    continue_on_timeout: false
+  - action: select.select_option
+    target:
+      entity_id: !input screen_timeout
+    data:
+      option: "{{ 'never' if now().hour >= 7 else '10_seconds' }}"
+
+mode: restart

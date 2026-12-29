@@ -1,11 +1,22 @@
+# EcoFlow Energy - RIVER 3 Plus fork
+
+Independent fork of [shuette42/ecoflow-energy-ha](https://github.com/shuette42/ecoflow-energy-ha), retaining the original MIT license.
+
+Adds 15 hardware-confirmed R631 controls while keeping the existing account and entities. The unsupported DC idle timer is omitted. See [fork installation and update-source notes](FORK.md) and [the tested control matrix](documentation/river3plus-controls.md).
+
+Use **marianomd/ecoflow-energy-ha-river3plus** as the update provider for this edition.
+
 ![EcoFlow Energy. Your solar, battery and home. In Home Assistant, in your hands. A house at dusk with solar panels on the roof, a home battery on the wall by the front door and an electric car in the driveway. A glowing line of light runs from the roof panels down to the battery.](./images/hero.webp)
+
+Local version **1.33.0+river3.4** adds 15 model-specific RIVER 3 Plus controls.
+See the [control matrix, validation status and screen schedule](documentation/river3plus-controls.md).
 
 Your EcoFlow solar, battery and power stations, right on your Home Assistant dashboard. See where your power goes, change settings on supported devices, and build automations that fit your day.
 
 ![Four illustrated tiles: a home battery on a house wall, solar panels on a balcony, a power station with a lamp, and a car at a charging post. The captions read Home battery, Balcony solar, Power station and EV charging.](./images/devices.webp)
 
 <!-- ha-marketplace:exclude-start -->
-[![Add to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=shuette42&repository=ecoflow-energy-ha&category=integration)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=marianomd&repository=ecoflow-energy-ha-river3plus&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
 This is an unofficial community project. It is not affiliated with or endorsed by EcoFlow.
@@ -44,7 +55,7 @@ Switch an outlet or set your backup reserve, depending on your device. The table
 
 Enhanced means you sign in with your EcoFlow account, Standard uses free developer keys, Local needs no account (see "Which connection do I need?" below). Local control was measured on one unit. While Modbus Control is on, the EcoFlow app is locked.
 
-Everything else is read only for now: Stream Micro, PowerStream, Smart Meter, Solar Tracker, OCEAN Pro, Smart Panel 40, Smart Home Panel 2, DELTA Pro, DELTA Pro Ultra, DELTA 3 Ultra Plus, the RIVER 3 family and the RIVER 2 Max.
+Everything else is read only for now: Stream Micro, PowerStream, Smart Meter, Solar Tracker, OCEAN Pro, Smart Panel 40, Smart Home Panel 2, DELTA Pro, DELTA Pro Ultra, DELTA 3 Ultra Plus, the RIVER 3 family except the local R631 extension, and the RIVER 2 Max.
 
 ## Automate it your way
 
@@ -61,7 +72,7 @@ Home Assistant can use your tariff and the weather in the rules you set. Now it 
 Most likely, if it is on this list. Read only means you can see the values but not change them.
 
 - **Home batteries and inverters:** PowerOcean and PowerOcean Plus, Ocean 2, STREAM AC 5000 and STREAM 5000, the Stream family (AC Pro, Ultra, Ultra X, Pro, Max, AC). Read only: OCEAN Pro, Smart Panel 40, Smart Home Panel 2.
-- **Power stations:** Delta 2 Max, Delta 3 and Delta 3 Max Plus. Read only: DELTA Pro, DELTA 3 Ultra Plus, DELTA Pro Ultra, RIVER 3 family, RIVER 2 Max. Other Delta models such as the Delta 2 and Delta Max should work with the Delta 2 Max sensors.
+- **Power stations:** Delta 2 Max, Delta 3 and Delta 3 Max Plus, plus the local RIVER 3 Plus R631 extension. Read only: DELTA Pro, DELTA 3 Ultra Plus, DELTA Pro Ultra, the other RIVER 3 models, RIVER 2 Max. Other Delta models such as the Delta 2 and Delta Max should work with the Delta 2 Max sensors.
 - **Plugs, climate and car charging:** Smart Plug, WAVE 3, PowerPulse 2.
 - **Solar and meters, read only:** Stream Micro, PowerStream, Smart Meter, Smart Meter Dual CT, Solar Tracker.
 
@@ -87,8 +98,8 @@ Coming from another EcoFlow integration? Both can run side by side while you swi
 
 ## Help
 
-- Something not working? [Troubleshooting](documentation/guides/troubleshooting.md). To report a bug, download the diagnostics (Settings > Devices & services > EcoFlow Energy > three dots > Download diagnostics) and attach them to an [issue](https://github.com/shuette42/ecoflow-energy-ha/issues/new/choose).
-- Questions and wishes: [Discussions](https://github.com/shuette42/ecoflow-energy-ha/discussions). [SUPPORT.md](SUPPORT.md) says what goes where.
+- Something not working? [Troubleshooting](documentation/guides/troubleshooting.md). To report a bug, download the diagnostics (Settings > Devices & services > EcoFlow Energy > three dots > Download diagnostics) and attach them to an [issue](https://github.com/marianomd/ecoflow-energy-ha-river3plus/issues/new/choose).
+- Questions and wishes: [Discussions](https://github.com/marianomd/ecoflow-energy-ha-river3plus/discussions). [SUPPORT.md](SUPPORT.md) says what goes where.
 - How it works and what happens when the connection drops: [how it works](documentation/guides/how-it-works.md). Upgrade notes: [upgrading](documentation/guides/upgrading.md), [CHANGELOG.md](CHANGELOG.md).
 - Who may use a control is decided by Home Assistant, so give its user accounts only to people you trust with your devices.
 
@@ -97,5 +108,5 @@ Coming from another EcoFlow integration? Both can run side by side while you swi
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-30D158?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/shuette)
 
-[![version](https://img.shields.io/github/v/release/shuette42/ecoflow-energy-ha?style=flat&label=version&labelColor=232B55&color=FFB23F)](https://github.com/shuette42/ecoflow-energy-ha/releases)
+[![version](https://img.shields.io/github/v/release/marianomd/ecoflow-energy-ha-river3plus?style=flat&label=version&labelColor=232B55&color=FFB23F)](https://github.com/marianomd/ecoflow-energy-ha-river3plus/releases)
 <!-- ha-marketplace:exclude-end -->

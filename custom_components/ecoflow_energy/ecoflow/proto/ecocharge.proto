@@ -776,6 +776,13 @@ message Delta3DisplayProperty {
   oneof _xboost_en { bool xboost_en = 25; }
   oneof _bypass_out_disable { bool bypass_out_disable = 146; }
 
+  // RIVER 3 Plus (R631) settings, from its published DisplayPropertyUpload
+  // schema. The R631-only entity definitions consume these extra fields.
+  oneof _energy_backup_start_soc { uint32 energy_backup_start_soc = 8; }
+  oneof _output_power_off_memory { bool output_power_off_memory = 147; }
+  oneof _pv_chg_type { uint32 pv_chg_type = 148; }
+  oneof _plug_in_info_pv_dc_amp_max { uint32 plug_in_info_pv_dc_amp_max = 356; }
+
   // Port priority. Each output port can be marked non-essential, in which case
   // it stops being powered once the battery falls to its own threshold. The
   // read-back always carries all three ports even when one changed; the write

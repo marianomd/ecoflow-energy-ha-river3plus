@@ -33,7 +33,7 @@ Every device the integration knows, with its serial prefix, connection, entity c
 | **DELTA Pro** | `DCAB` | Standard only | 45 + 7 binary | none, read-only | 2 | ~30 s |
 | **Smart Home Panel 2** | `HD31` | Enhanced only | 9 + 2 per circuit, 1 per storage channel, 1 binary per circuit | none, read-only | - | ~2 s, circuit state ~5 min |
 | **RIVER 3** | `R655` `R653` | Enhanced only | 33 + 1 binary | none, read-only | 3 | ~20-30 s when idle |
-| **RIVER 3 Plus** | `R631` | Enhanced only | 33 + 1 binary | none, read-only | 3 | ~5 s under load |
+| **RIVER 3 Plus** | `R631` | Enhanced only | 33 + 1 binary | 6 switches · 5 numbers · 4 selects ([local extension and hardware validation](river3plus-controls.md)) | 3 | ~5 s under load |
 | **RIVER 3 Plus Wireless** | `R635` | Enhanced only | 33 + 1 binary | none, read-only | 3 | ~2 s while charging |
 | **RIVER 2 Max** | `R611` | Enhanced (Standard untested) | 13 | none, read-only | 2 | ~1.5 s |
 

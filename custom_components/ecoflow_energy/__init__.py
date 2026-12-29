@@ -44,6 +44,7 @@ from .const import (
     STANDARD_ONLY_PROBE_ELIGIBLE_TYPES,
     STREAM_MICRO_EXCLUDED_KEYS,
     get_device_type,
+    is_river3plus,
     raw_capture_window_open,
     requires_enhanced_mode,
     requires_standard_mode,
@@ -363,6 +364,8 @@ _RETIRED_KEYS_BY_SERIAL: tuple[
     (_is_stream_outside_control_gate, _STREAM_UNGATED_RESERVE_KEYS_BY_DOMAIN),
     (_is_stream_micro_bk02, _BK02_RETIRED_KEYS_BY_DOMAIN),
     (_is_ocean2, _OCEAN2_POWER_SAVING_CONTROL_KEYS_BY_DOMAIN),
+    # Removed from the R631 extension: no DC idle timer is offered on this model.
+    (is_river3plus, {"select": frozenset({"dc_idle_shutdown"})}),
 )
 
 

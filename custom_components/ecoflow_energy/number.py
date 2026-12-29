@@ -35,6 +35,7 @@ from .const import (
     POWEROCEAN_SCHEDULE_PREFIXES,
     POWEROCEANLOCALONLY_NUMBERS,
     POWERPULSE2_NUMBERS,
+    RIVER3PLUS_NUMBERS,
     SMARTPLUG_NUMBER_COMMANDS,
     SMARTPLUG_NUMBERS,
     STREAM_MAIN_SOC_BOUNDS,
@@ -89,6 +90,7 @@ from .ecoflow.parsers.smartplug import (
     build_plug_brightness_payload,
     build_plug_max_watts_payload,
 )
+from .ecoflow.river3plus_controls import is_river3plus, state_known
 from .ecoflow.stream_ac5000_commands import grid_output_upper_w
 from .ecoflow.wave3_commands import Wave3WriteRefused
 from .entity import (
@@ -360,6 +362,8 @@ class EcoFlowNumber(
         """
         if not (self.coordinator.device_available and super().available):
             return False
+        if is_river3plus(self.coordinator.device_sn):
+            return state_known(self._definition.key, self.coordinator.data or {})
         if _is_main_only_limit(
             self.coordinator, self._definition
         ) and not stream_is_main(self.coordinator):
@@ -765,6 +769,7 @@ class EcoFlowNumber(
         return (
             self._definition.key == BACKUP_RESERVE_SOC_KEY
             and self.coordinator.device_type == DEVICE_TYPE_DELTA3
+            and not is_river3plus(self.coordinator.device_sn)
         )
 
     def _delta3_backup_reserve_bounds(self) -> tuple[int, int]:
@@ -881,6 +886,11 @@ class EcoFlowNumber(
                 # timer to 0; do not overwrite that reset with the stale value.
                 return
             self._apply_optimistic_number(value)
+            return
+        if is_river3plus(self.coordinator.device_sn):
+            await self.coordinator.async_set_river3plus_control(
+                self._definition.key, value
+            )
             return
         if self.coordinator.device_type == DEVICE_TYPE_DELTA3:
             stem = self._port_priority_stem()
@@ -1409,6 +1419,8 @@ def _get_number_defs(
             if stream_number_allowed(device_sn, defn.key, enhanced_mode=enhanced_mode)
         ]
     if device_type == DEVICE_TYPE_DELTA3:
+        if is_river3plus(device_sn):
+            return RIVER3PLUS_NUMBERS
         return DELTA3_NUMBERS
     if device_type == DEVICE_TYPE_STREAM_AC5000:
         if not supports_stream_ac5000_controls(device_sn):

@@ -49,6 +49,7 @@ from .const import (
     POWEROCEANLOCALONLY_SWITCHES,
     POWERPULSE1_SWITCH_KEYS,
     POWERPULSE2_SWITCHES,
+    RIVER3PLUS_SWITCHES,
     SMARTPLUG_SWITCH_COMMANDS,
     SMARTPLUG_SWITCHES,
     STREAM_SWITCHES,
@@ -81,6 +82,7 @@ from .ecoflow.delta3_commands import (
     build_switch_command as build_delta3_switch_command,
 )
 from .ecoflow.parsers.smartplug import build_plug_switch_payload
+from .ecoflow.river3plus_controls import is_river3plus, state_known
 from .ecoflow.wave3_commands import Wave3WriteRefused
 from .entity import (
     EcoFlowWriteGateMixin,
@@ -408,6 +410,8 @@ class EcoFlowSwitch(
         """
         if not (self.coordinator.device_available and super().available):
             return False
+        if is_river3plus(self.coordinator.device_sn):
+            return state_known(self._definition.key, self.coordinator.data or {})
         if self.coordinator.device_type != DEVICE_TYPE_POWERPULSE2:
             return True
         sibling = self.coordinator.powerocean_sibling()
@@ -497,6 +501,11 @@ class EcoFlowSwitch(
         received - the switch would show the wrong state for the whole
         lock window and then snap back.
         """
+        if is_river3plus(self.coordinator.device_sn):
+            await self.coordinator.async_set_river3plus_control(
+                self._definition.key, turn_on
+            )
+            return
         if self.coordinator.device_type == DEVICE_TYPE_POWERPULSE2:
             # No optimistic state: the coordinator returns once the wallbox
             # has reported the new bits, and that report moves the switch.
@@ -1021,6 +1030,8 @@ def _get_switch_defs(device_type: str, device_sn: str = "") -> list[EcoFlowSwitc
             defs = defs + STREAMFEEDIN_SWITCHES
         return defs
     if device_type == DEVICE_TYPE_DELTA3:
+        if is_river3plus(device_sn):
+            return RIVER3PLUS_SWITCHES
         if supports_delta3_usb_switch(device_sn):
             return DELTA3_SWITCHES + DELTA3USB_SWITCHES
         return DELTA3_SWITCHES

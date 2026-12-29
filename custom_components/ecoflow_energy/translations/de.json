@@ -3681,6 +3681,9 @@
       },
       "storm_guard": {
         "name": "Sturmwächter"
+      },
+      "output_port_memory": {
+        "name": "Ausgangszustand speichern"
       }
     },
     "number": {
@@ -4001,6 +4004,9 @@
       },
       "ems_led_brightness": {
         "name": "LED-Helligkeit"
+      },
+      "dc_input_current": {
+        "name": "Fahrzeug-Ladestrom"
       }
     },
     "select": {
@@ -4161,6 +4167,14 @@
           "discharge_blocked_by_reserve": {
             "name": "Entladung durch Backup-Reserve gesperrt"
           }
+        }
+      },
+      "dc_charging_mode": {
+        "name": "DC-Lademodus",
+        "state": {
+          "auto": "Automatisch",
+          "car": "Fahrzeug",
+          "solar": "Solar"
         }
       }
     },

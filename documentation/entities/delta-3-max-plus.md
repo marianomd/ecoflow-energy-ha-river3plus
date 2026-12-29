@@ -1,5 +1,9 @@
 # Delta 3 Max Plus - Entity Reference
 
+> **Local R631 extension:** the RIVER read-only descriptions below document
+> upstream 1.33.0. This local build adds the RIVER 3 Plus controls described
+> in [the R631 matrix and live test results](../river3plus-controls.md).
+
 Full list of all entities created for Delta 3 devices. The entity set is shared
 across the generation: Delta 3 Max Plus (`D3M1`), DELTA 3 Max (`D3N1`), DELTA 3 Classic (`P321`, `P322`), DELTA 3 Plus (`P351`) and base DELTA 3 (`P231`). The RIVER 3 (`R655`, `R653`), RIVER 3 Plus (`R631`) and RIVER 3 Plus Wireless (`R635`) send the same frames and are read-only, with 33 sensors, 1 binary sensor and no controls. The DELTA 3 Ultra Plus (`D511`) is read-only with 42 sensors, 4 binary sensors and no controls.
 

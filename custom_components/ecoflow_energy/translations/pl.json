@@ -3681,6 +3681,9 @@
       },
       "storm_guard": {
         "name": "Ochrona przed burzą"
+      },
+      "output_port_memory": {
+        "name": "Pamięć stanu wyjść"
       }
     },
     "number": {
@@ -4001,6 +4004,9 @@
       },
       "ems_led_brightness": {
         "name": "Jasność LED"
+      },
+      "dc_input_current": {
+        "name": "Prąd ładowania samochodowego"
       }
     },
     "select": {
@@ -4161,6 +4167,14 @@
           "discharge_blocked_by_reserve": {
             "name": "Rozładowanie zablokowane przez rezerwę awaryjną"
           }
+        }
+      },
+      "dc_charging_mode": {
+        "name": "Tryb ładowania DC",
+        "state": {
+          "auto": "Automatyczny",
+          "car": "Samochód",
+          "solar": "Solarny"
         }
       }
     },

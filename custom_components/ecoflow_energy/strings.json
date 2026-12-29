@@ -3681,6 +3681,9 @@
       },
       "storm_guard": {
         "name": "Storm Guard"
+      },
+      "output_port_memory": {
+        "name": "Output Port Memory"
       }
     },
     "number": {
@@ -4001,6 +4004,9 @@
       },
       "ems_led_brightness": {
         "name": "LED Brightness"
+      },
+      "dc_input_current": {
+        "name": "Car Input Current"
       }
     },
     "select": {
@@ -4161,6 +4167,14 @@
           "discharge_blocked_by_reserve": {
             "name": "Discharge blocked by backup reserve"
           }
+        }
+      },
+      "dc_charging_mode": {
+        "name": "DC Charging Mode",
+        "state": {
+          "auto": "Auto",
+          "car": "Car",
+          "solar": "Solar"
         }
       }
     },

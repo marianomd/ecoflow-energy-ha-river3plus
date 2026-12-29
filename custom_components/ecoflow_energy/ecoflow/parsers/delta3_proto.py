@@ -119,6 +119,9 @@ _PROTO_ONLY_FIELDS: dict[str, str] = {
     "ac_standby_time": "ac_standby_time_min",
     "ac2_standby_time": "ac2_standby_time_min",
     "dc_standby_time": "dc_standby_time_min",
+    "energy_backup_start_soc": "river_backup_reserve_soc_pct",
+    "pv_chg_type": "dc_charging_mode",
+    "plug_in_info_pv_dc_amp_max": "dc_input_current_a",
 }
 
 # AC charge mode, same push-only reach as the fields above. The wire value is
@@ -268,6 +271,9 @@ def _translate_cms_heartbeat(fields: dict[str, Any]) -> dict[str, Any]:
 def _push_only_values(fields: dict[str, Any]) -> dict[str, Any]:
     """Return the status-frame values that never travel over the quota."""
     result: dict[str, Any] = {}
+    memory = fields.get("output_power_off_memory")
+    if isinstance(memory, bool):
+        result["output_port_memory_enabled"] = memory
     for proto_key, sensor_key in _PROTO_ONLY_FIELDS.items():
         value = fields.get(proto_key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):

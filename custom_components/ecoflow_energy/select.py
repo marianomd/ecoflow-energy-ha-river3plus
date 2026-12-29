@@ -47,6 +47,7 @@ from .const import (
     POWEROCEAN_SELECTS,
     POWEROCEANLOCALONLY_SELECTS,
     POWERPULSE2_SELECTS,
+    RIVER3PLUS_SELECTS,
     STREAM_SELECTS,
     STREAMAC5000_SELECTS,
     WAVE3_SELECTS,
@@ -62,6 +63,7 @@ from .coordinator import EcoFlowDeviceCoordinator
 from .coordinator.local_modbus import EcoFlowLocalModbusCoordinator
 from .coordinator.set_commands import StreamNotMainUnit
 from .ecoflow.delta3_commands import build_select_command as build_delta3_select_command
+from .ecoflow.river3plus_controls import is_river3plus, state_known
 from .ecoflow.wave3_commands import Wave3WriteRefused
 from .entity import (
     EcoFlowWriteGateMixin,
@@ -256,6 +258,8 @@ class EcoFlowSelect(CoordinatorEntity[EcoFlowDeviceCoordinator], SelectEntity):
         """
         if not (self.coordinator.device_available and super().available):
             return False
+        if is_river3plus(self.coordinator.device_sn):
+            return state_known(self._definition.key, self.coordinator.data or {})
         if self.coordinator.device_type == DEVICE_TYPE_STREAM:
             # A main-unit system setting (#738).
             return stream_is_main(self.coordinator)
@@ -339,6 +343,15 @@ class EcoFlowSelect(CoordinatorEntity[EcoFlowDeviceCoordinator], SelectEntity):
                 option,
                 self._definition.options,
                 self._definition.key,
+            )
+            return
+
+        if is_river3plus(self.coordinator.device_sn):
+            wire_value = self._wire_value(option)
+            if wire_value is None:
+                raise_set_unsupported(self.entity_id)
+            await self.coordinator.async_set_river3plus_control(
+                self._definition.key, wire_value
             )
             return
 
@@ -498,6 +511,8 @@ def _get_select_defs(device_type: str, device_sn: str = "") -> list[EcoFlowSelec
     if device_type == DEVICE_TYPE_POWEROCEAN:
         return POWEROCEAN_SELECTS
     if device_type == DEVICE_TYPE_DELTA3:
+        if is_river3plus(device_sn):
+            return RIVER3PLUS_SELECTS
         return DELTA3_SELECTS
     if device_type == DEVICE_TYPE_STREAM_AC5000:
         if not supports_stream_ac5000_controls(device_sn):

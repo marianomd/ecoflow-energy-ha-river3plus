@@ -531,7 +531,8 @@ class TestRiver3SolarInput:
         offered = _keys(filter_defs_for_serial(DELTA3_SENSORS, serial))
 
         assert not offered & {"pv2_in_w", "solar2_energy_kwh", "dc_12v_out_w"}
-        assert filter_defs_for_serial(DELTA3_SWITCHES, serial) == []
+        if serial != R631_SN:
+            assert filter_defs_for_serial(DELTA3_SWITCHES, serial) == []
 
     def test_a_delta3_still_has_them(self) -> None:
         offered = _keys(filter_defs_for_serial(DELTA3_SENSORS, D3M1_SN))
@@ -611,7 +612,7 @@ class TestRiver3PlusRecording:
         assert missing == {"chg_remain_time_min"}
         assert raw["cms_chg_rem_time"] > 0
 
-    @pytest.mark.parametrize("serial", [R631_SN, R635_SN])
+    @pytest.mark.parametrize("serial", [R635_SN])
     def test_gets_the_river3_entity_set(self, serial: str) -> None:
         """Same exclusion as the RIVER 3: same sensors, AC output, no control."""
         assert _keys(filter_defs_for_serial(DELTA3_SENSORS, serial)) == set(
@@ -628,7 +629,7 @@ class TestRiver3PlusWirelessRecording:
     """R635 frames captured while the unit charged from AC (#704)."""
 
     def test_shares_the_river3_plus_exclusions(self) -> None:
-        assert _SN_PREFIX_EXCLUDED_KEYS["R635"] is _SN_PREFIX_EXCLUDED_KEYS["R631"]
+        assert _SN_PREFIX_EXCLUDED_KEYS["R635"] is _SN_PREFIX_EXCLUDED_KEYS["R655"]
 
     @pytest.mark.parametrize(
         ("key", "minimum", "maximum"),

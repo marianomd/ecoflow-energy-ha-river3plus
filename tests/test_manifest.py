@@ -1,6 +1,7 @@
 """Tests for manifest.json - validates HACS/hassfest requirements."""
 
 import json
+import re
 from pathlib import Path
 
 MANIFEST_PATH = Path("custom_components/ecoflow_energy/manifest.json")
@@ -81,9 +82,13 @@ class TestManifest:
 
     def test_version_format(self):
         m = _load_manifest()
-        parts = m["version"].split(".")
-        assert len(parts) == 3, f"Version must be semver, got '{m['version']}'"
-        assert all(p.isdigit() for p in parts)
+        # SemVer build metadata identifies a local build without claiming an
+        # upstream patch release. Keep three numeric release components.
+        numeric = r"(?:0|[1-9][0-9]*)"
+        metadata = r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
+        assert re.fullmatch(
+            rf"{numeric}\.{numeric}\.{numeric}{metadata}", m["version"]
+        ), f"Version must be semver, got '{m['version']}'"
 
     def test_codeowners(self):
         m = _load_manifest()
