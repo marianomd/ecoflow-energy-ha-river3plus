@@ -153,6 +153,7 @@ SERIALS: tuple[str, ...] = ("", "ZZZZ" + _FILLER) + tuple(
         | C.DELTA3_USB_CONTROL_PREFIXES
         | set(C.OCEAN2_CONTROLS)
         | set(EC.POWEROCEAN_LED_WRITE_PREFIXES)
+        | {"R631"}  # The RIVER 3 Plus has its own control definitions.
     )
 )
 

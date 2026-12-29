@@ -20,10 +20,10 @@ including the owner's AC test, are recorded below. DC idle shutdown was removed 
 | Beeper | On/off | 9 / beeper enabled |
 | Output port memory | On/off | 141 / status field 147 |
 | Backup reserve enabled | On/off, retaining the reserve level | 43, inner 1 / status field 7 |
-| Backup reserve level | 0–100%, within the reported charge/discharge limits | 43, inner 2 / status field 8 |
-| Charge limit | 50–100% | 33 / status field 270 |
-| Discharge limit | 0–30% | 34 / status field 271 |
-| AC charging power | 50–380 W, whole watts | 54 / status field 209 |
+| Backup reserve level | 0-100%, within the reported charge/discharge limits | 43, inner 2 / status field 8 |
+| Charge limit | 50-100% | 33 / status field 270 |
+| Discharge limit | 0-30% | 34 / status field 271 |
+| AC charging power | 50-380 W, whole watts | 54 / status field 209 |
 | Car input current | 4, 6 or 8 A | 87 / status field 356 |
 | DC charging mode | Auto, car or solar | 90 / status field 148 |
 | Screen timeout | 10 s, 30 s, 1 min, 5 min, 30 min or Never | 12 / status field 18 |

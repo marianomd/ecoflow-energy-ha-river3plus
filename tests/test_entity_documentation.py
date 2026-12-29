@@ -121,6 +121,7 @@ FAMILY_TO_FILE: dict[str, str] = {
     "STREAMFEEDIN": "stream.md",
     "STREAMAC5000": "stream-ac-5000.md",
     "DELTA3": "delta-3-max-plus.md",
+    "RIVER3PLUS": "river-3-plus.md",
     # The Delta 3 USB output switch (P231/P351) shares the Delta 3 page (#685, #791).
     "DELTA3USB": "delta-3-max-plus.md",
     "POWERSTREAM": "powerstream.md",

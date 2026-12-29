@@ -8025,7 +8025,7 @@ RIVER3PLUS_SWITCHES: list[EcoFlowSwitchDef] = [
         key, name, RIVER3PLUS_CONTROLS[key].state_key, icon=icon, enhanced_only=True
     )
     for key, name, icon in (
-        ("ac_out_switch", "AC Output", "mdi:power-socket"),
+        ("ac_out_switch", "AC Output", None),
         ("dc_12v_out_switch", "12V Output", "mdi:car-battery"),
         ("xboost_switch", "X-Boost", "mdi:lightning-bolt"),
         ("beeper_switch", "Beeper", "mdi:volume-high"),
