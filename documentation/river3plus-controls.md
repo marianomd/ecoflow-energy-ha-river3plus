@@ -77,7 +77,8 @@ create an automation or bind a particular device entity.
 Build `1.33.0+river3.4` is based on upstream tag `v1.33.0`, commit
 `6a34a7e673ff5f1fd4539ef9e7cc0b4100a7145a`.
 
-On 2026-12-29, 737 selected tests passed using the installed Home Assistant
+Before the distribution changes in revision 4, 737 selected tests passed on
+2026-12-29 using the installed Home Assistant
 2026.12.4 Python environment in a separate process. They cover RIVER routing,
 the wire fields, value bounds, reserve preservation, device confirmation,
 existing Delta/RIVER parsers and controls, manifest and entity translations.
@@ -120,11 +121,17 @@ requires a matching device report.
 
 ## Installation and updates
 
-The integration archive contains `custom_components/ecoflow_energy` and
-retains the existing integration domain. Back up the installed component
-before replacing it and restarting Home Assistant. Existing account entries
-are reused. A stock upstream update can replace this local change, so retain
-the source branch and patch when updating.
+The release asset `ecoflow_energy.zip` has `manifest.json`, the component files
+and the MIT license at its root. Extract it into
+`config/custom_components/ecoflow_energy` for a manual installation. The source
+archive has the full repository layout instead. Back up the installed component
+before replacing it and restarting Home Assistant. Existing account entries are
+reused.
+
+For managed updates, use `marianomd/ecoflow-energy-ha-river3plus` as the installed
+Marketplace/HACS provider for the unchanged `ecoflow_energy` domain. Leaving the
+original repository registered as its installed provider allows its updates to
+replace the fork. See [fork installation and update ownership](../FORK.md).
 
 ## Sources
 
